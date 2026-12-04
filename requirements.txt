@@ -1,0 +1,6 @@
+fonttools[woff]>=4.60,<5
+numpy>=2.0,<3
+scipy>=1.14,<2
+shapely>=2.0,<3
+uharfbuzz>=0.50,<1
+freetype-py>=2.3,<3

@@ -1,0 +1,70 @@
+# JamoWeave Hangul
+
+**JamoWeave Hangul** is an open-source Korean variable font for modern Hangul and Old Hangul (옛한글, 古韩文). It supports conjoining jamo, decomposed consonant and vowel clusters, Korean tone marks, Hanyang PUA syllables and enclosed Hangul such as `㉠`. The project includes the regular outline source and the algorithm that generates its variable masters.
+
+**[Download the fonts / 下载字体](https://github.com/fangquinlan/jamoweave-hangul/releases/latest)**
+
+| Family / 字体家族 | Axes / 可变轴 | Files |
+| --- | --- | --- |
+| `JamoWeave Hangul` | `wght` 100–900, `wdth` 75–125, `HGHT` 80–120 | `JamoWeaveHangul-VF.ttf`, `.woff2` |
+| `JamoWeave Hangul Weight` | `wght` 100–900 | `JamoWeaveHangulWeight-VF.ttf`, `.woff2` |
+
+TTF 用于系统安装和设计软件，WOFF2 用于网页。两款默认字重均为 400。单轴版固定字宽、字高为 100，沿用三轴版在这一位置的轮廓、字宽和旁点定位。
+
+## 韩文覆盖
+
+| 字符 | 覆盖 |
+| --- | --- |
+| 现代韩文 | 全部 11,172 个预组音节 |
+| 古韩文 | 组合初声、中声、终声，扩展 A/B，填充符，以及 `U+302E 〮` 和 `U+302F 〯` |
+| 兼容形式 | 韩文兼容字母、52 个半宽韩文字母；`U+3200–321E` 和 `U+3260–327F` 共 63 个带括号、带圈或标准标志字符 |
+| 汉阳旧码 | 5,299 个已映射的旧音节，另有 24 个输入字体已有且能在 KTUG 表中核对的私用字母编码 |
+| 排版辅助字符 | 普通空格、不换行空格、虚线圆 `U+25CC ◌`。古韩文拆写带旁点时，排版引擎和字体规则会用到虚线圆。 |
+
+总计 **17,066 个码位**。拉丁字母、数字、汉字、日文假名和普通标点交给字体栈中的其他字体显示。四个双音节符号 `㈝ ㈞ ㉼ ㉽` 用本字体已有的括号、圆框和韩文音节补绘。
+
+KTUG 表收录了 129 种初声、118 种中声、181 种终声拆写。比如 `고ᅡ` 排成 `과`，`갈ᆨ` 排成 `갉`，`ᄀ고ᅡᆯᆨ〯` 和 `꽑〯` 使用相同的字形和旁点位置。部分旧码分别指定同一 Unicode 字母串的不同字形，直接使用旧码可以保留这种选形。
+
+## 网页使用
+
+自行部署下载的 WOFF2 后，可按以下方式声明字体。`HGHT` 是自定义字高轴，使用区分大小写的四字母标签。
+
+```css
+@font-face {
+  font-family: "JamoWeave Hangul";
+  src: url("./JamoWeaveHangul-VF.woff2") format("woff2");
+  font-weight: 100 900;
+  font-stretch: 75% 125%;
+}
+
+:lang(ko) {
+  font-family: "JamoWeave Hangul", sans-serif;
+}
+
+.condensed-korean {
+  font-weight: 650;
+  font-stretch: 85%;
+  font-variation-settings: "HGHT" 105;
+}
+```
+
+## 从源码构建
+
+使用 Python 3.11 或更新版本。在仓库根目录执行以下命令。完整编译会为每个字形计算兼容主版，运行时间取决于 CPU。`JAMOWEAVE_WORKERS` 控制并行进程数，默认上限为 8。使用多线程 BLAS 时，可将 `OPENBLAS_NUM_THREADS`、`MKL_NUM_THREADS` 和 `OMP_NUM_THREADS` 分别设为 `1`。
+
+```sh
+python -m pip install -r requirements.txt
+python tools/build_designspace.py
+python tools/package_fonts.py
+python tools/verify_release.py
+```
+
+`dist/` 包含两个 TTF、两个 WOFF2 和 SHA-256 校验文件。`build/verification.json` 记录实际运行的验证结果。要运行浏览器测试，从根目录执行 `python -m http.server --bind 127.0.0.1 8000`，在浏览器打开 `http://127.0.0.1:8000/tests/browser.html`，点击 **Run checks**。
+
+[字形求解、间距公式和验证范围](ALGORITHM.md) · [输入字体与设计来源](sources/README.md) · [汉阳映射表](data/README.md)
+
+## 许可
+
+字体及轮廓采用 **SIL Open Font License 1.1**。上游字形源自 NAVER / NHN 的 NanumBarunGothic YetHangul，由 FONTRIX 设计。独立构建和验证脚本采用 **MIT**，KTUG 映射表为公有领域数据。
+
+[Font license](OFL.txt) · [Code license](LICENSE-MIT.txt)

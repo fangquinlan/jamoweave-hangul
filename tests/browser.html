@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<title>JamoWeave Hangul browser checks</title>
+<style>
+  @font-face {font-family:FullTT;src:url("../dist/JamoWeaveHangul-VF.ttf");font-weight:100 900}
+  @font-face {font-family:FullWeb;src:url("../dist/JamoWeaveHangul-VF.woff2");font-weight:100 900}
+  @font-face {font-family:WeightTT;src:url("../dist/JamoWeaveHangulWeight-VF.ttf");font-weight:100 900}
+  @font-face {font-family:WeightWeb;src:url("../dist/JamoWeaveHangulWeight-VF.woff2");font-weight:100 900}
+  .sample {font:64px FullWeb, sans-serif}
+</style>
+<span id="hangul" class="sample">ᄀ고ᅡᆯᆨ〯 ㉠ ㈝㈞㉼㉽</span>
+<span id="latin" class="sample">ABC</span>
+<span id="han" class="sample">訓民正音</span>
+<button id="run" type="button">Run checks</button>
+<pre id="result"></pre>
+<script>
+async function verifyBrowser() {
+  const families = ["FullTT","FullWeb","WeightTT","WeightWeb"];
+  await Promise.all(families.map(async family => {
+    const loaded = await document.fonts.load(`400 48px ${family}`, "ᅙ㉠한");
+    if (loaded.length !== 1 || loaded[0].status !== "loaded") throw Error(family);
+  }));
+  const ctx = document.createElement("canvas").getContext("2d", {willReadFrequently:true});
+  ctx.canvas.width=510; ctx.canvas.height=96;
+  function draw(text, face, weight) {
+    ctx.clearRect(0,0,510,96); ctx.font=`${weight} 48px ${face}`; ctx.fillText(text,6,63);
+    const width=ctx.measureText(text).width;
+    return [width,ctx.getImageData(0,0,Math.ceil(width)+14,96).data];
+  }
+  function same(a,b) {
+    return a[0]===b[0] && a[1].length===b[1].length && a[1].every((v,i)=>i%4!==3 || v===b[1][i]);
+  }
+  const samples=["논〮ᄀ고ᅡᆯᆨ〯비","ᄅᄀ가〮","ꥼᆞᇰ〯","㈝㈞㉼㉽","\uffa1\uffc2한글","㉠㉡㈜㉿","\ue493〮"];
+  const pairs=[["ᄀ고ᅡᆯᆨ〯","꽑〯"],["ᄅᄀ가","\ue493"],["ᅙᅙᆞᇰ〮","ꥼᆞᇰ〮"],["고ᅡ","과"],["갈ᆨ","갉"]];
+  let raster=0, split=0;
+  for (const weight of [100,200,400,575,700,900]) {
+    for (const s of samples) {
+      const ref=draw(s,"FullTT",weight);
+      for (const f of families.slice(1)) {
+        if(!same(ref,draw(s,f,weight))) throw Error(`Raster ${f} ${weight} ${s}`);
+        ++raster;
+      }
+    }
+    for (const f of families) for(const [s,j] of pairs) {
+      if (!same(draw(s,f,weight),draw(j,f,weight))) throw Error(`Split ${f} ${weight} ${s}`);
+      ++split;
+    }
+  }
+  for (const s of ["㈝","㈞","㉼","㉽","ﾡ"]) {
+    const thin=draw(s,"FullWeb",100), black=draw(s,"FullWeb",900);
+    if(same(thin,black) || !thin[1].some((v,i)=>i%4===3 && v)) throw Error(`Static or empty: ${s}`);
+  }
+  const span=document.getElementById("hangul");
+  span.style.fontVariationSettings='"wdth" 75'; const narrow=span.getBoundingClientRect().width;
+  span.style.fontVariationSettings='"wdth" 125'; const wide=span.getBoundingClientRect().width;
+  span.style.fontVariationSettings="normal";
+  if(!(wide>narrow)) throw Error("Width axis");
+  return {rasterComparisons:raster,splitComparisons:split,checkedWeights:6,narrow,wide};
+}
+document.getElementById("run").onclick=async()=>{
+  const target=document.getElementById("result");
+  try{target.textContent=JSON.stringify(await verifyBrowser(),null,2)}
+  catch(error){target.textContent=String(error)}
+};
+</script>
+</html>

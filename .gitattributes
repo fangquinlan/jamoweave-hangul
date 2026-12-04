@@ -1,0 +1,7 @@
+*.py text eol=lf
+*.md text eol=lf
+*.txt text eol=lf
+*.map text eol=lf
+*.otf binary
+*.ttf binary
+*.woff2 binary
