@@ -2,6 +2,7 @@
 import ctypes
 import hashlib
 import json
+import argparse
 from pathlib import Path
 import random
 import re
@@ -67,6 +68,9 @@ def outline(face, gid):
 
 
 def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--word-list", type=Path, help="Optional UTF-8 file containing one Korean word per line")
+    args = parser.parse_args()
     original = TTFont(INPUT)
     prepared = TTFont(OUTPUT)
     f, w = TTFont(FULL, lazy=True), TTFont(WEIGHT, lazy=True)
@@ -126,6 +130,12 @@ def main():
         seq = tuple(map(ord, s))
         assert shape(old, seq, gid_map) == shape(full, seq)
     result["static_corpus_parity"] = 3*len(keys)
+    if args.word_list:
+        words = args.word_list.read_text(encoding="utf8").splitlines()
+        for word in words:
+            seq = tuple(map(ord, word))
+            assert shape(old,seq,gid_map) == shape(full,seq) == shape(weight,seq), word
+        result["additional_reference_words"] = len(words)
     locations = [(100,100,100),(400,100,100),(575,100,100),(900,100,100),(900,75,80),(250,125,120),(650,88,112)]
     for wg, wd, ht in locations:
         full.set_variations({"wght":wg, "wdth":wd, "HGHT":ht})
@@ -139,6 +149,12 @@ def main():
     result["three_axis_shape_comparisons"] = len(cases)*len(locations)
     result["weight_shape_comparisons"] = len(cases)*sum(wd == ht == 100 for _, wd, ht in locations)
     ff, fw = ft.Face(str(FULL)), ft.Face(str(WEIGHT))
+    representative = f.getGlyphID(f.getBestCmap()[ord("한")])
+    ff.set_var_design_coords((400,100,80))
+    short = outline(ff,representative)
+    ff.set_var_design_coords((400,100,120))
+    tall = outline(ff,representative)
+    assert short[0] != tall[0] and short[3] == tall[3]
     weights = (100, 200, 300, 400, 500, 575, 600, 700, 800, 900)
     for wg in weights:
         ff.set_var_design_coords((wg,100,100))

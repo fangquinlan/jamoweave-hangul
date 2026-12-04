@@ -1,36 +1,9 @@
-"""Unified 2D Cubic Bezier Variable Font Solver (v5) for Hangul / YetHangul.
+"""Generate compatible Hangul master outlines from cubic source contours.
 
-Builds on v4.2 (super-ellipse oval locking, crowding caps, local crossing repair,
-T-junction collinearity, non-sticking sidebearings, canonical CW/CCW winding) and
-fixes ALL 4 additional typography defects identified in zoomed QA:
-
-  1. Sharp Triangles & Clean Acute Junctions:
-     - Tightens parallel-wall stem ray threshold from dot_n < -0.78 (38.7°) to
-       dot_n < -0.90 (25.8°), eliminating bogus cross-corner rays that collapsed
-       ㅿ triangles at Thin and blunted triangle corners at Black.
-     - Protects short triangle/corner bevels (apex_bevels) from blowing up 3-4x
-       at Bold/Black.
-     - Adds cap-length scaling on slanted stroke end-caps (w_cap_len) so merged
-       diagonal-to-vertical junctions (쫎 at ㅉ+ㅗ) shrink cleanly with zero
-       hanging black triangular beaks.
-  2. Cross-Component & Cross-Stroke Weight Harmony (Thin & Heavy):
-     - Target-thickness normalization blends stem targets toward the font's
-       global Thin/Heavy stem reference, eliminating thin-vs-thick stroke
-       disparity at Thin 100/200 (ᄣ vs ㅗ vs ᇰ, 뢪, etc.).
-     - Harmonized Jamo-part ceiling keeps ljmo/vjmo/tjmo strokes visually
-       unified inside the same Old-Hangul syllable (ꥼᅡᆨ, ᄣᅩᇰ, ᄬᆔᇦ).
-  3. Short Identifying Stroke Preservation (ㆁ, ㅏ, ㅓ, ㅗ, ㅜ, ㅎ):
-     - Detects pure stroke end-caps (is_end_cap: flanking edges antiparallel)
-       and excludes them from casting/receiving lengthwise stem rays (fixes
-       ᇰ top tick getting crushed from 57u to 20u at Thin 100!).
-     - Adds protruding-tick length floors & soft preservation springs so
-       identifying ticks (ㆁ top tick, ㅏ/ㅓ/ㅗ/ㅜ arms) never shorten away.
-  4. Zero Crotch/Throat Pinching at Thin (뢪 bottom ㅈ):
-     - Detects internal stroke-junction throat chords (non-adjacent on-curve
-       vertex pairs whose chord lies inside the ink polygon) and enforces
-       scaled positive throat clearance so Y-junction crotches never invert or
-       pinch shut, paired with gentle tangential anti-shear damping on diagonal
-       stem pairs.
+The solver samples stroke walls and white gaps, fits weighted linear constraints,
+then checks and, when necessary, backs off the proposed deformation. Regular,
+initial, vowel, final and tone glyphs retain the source coordinate conventions.
+See ALGORITHM.md for the anisotropic-distance derivation and validation limits.
 """
 from __future__ import annotations
 
@@ -333,7 +306,7 @@ class SolverParams:
     y_center: float = 323.5
     # Structural & geometric weights
     w_axis_align: float = 550.0
-    w_oval_sym: float = 750.0       # Locks 4-cubic ovals to exact symmetric super-ellipses
+    w_oval_sym: float = 750.0       # Encourages symmetric four-cubic ovals
     w_oval_wall: float = 120.0      # Clean wall-thickness drive on paired oval rings
     w_oval_center: float = 250.0    # Concentricity of outer + inner oval rings
     w_stem_normal: float = 52.0
@@ -1668,7 +1641,7 @@ def solve_variation(
                 continue
             ux, uy = tdx / tln, tdy / tln
             k_dir = math.hypot(k_v * ux, k_h * uy)
-            # Keep throat >= 78% of scaled original chord (guarantees full stroke thickness through crotch!)
+            # Soft minimum for the scaled chord through the junction.
             fl = max(0.78 * k_dir * tln, 18.0 * min(s_x, s_y, 1.0) * min(k_dir, 1.0))
             cols, vals = [], []
             if abs(ux) > 1e-9: cols.extend([2 * ib, 2 * ia]); vals.extend([ux, -ux])

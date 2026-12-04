@@ -48,7 +48,7 @@ OUT_FONT = SCRATCH / "designspace.ttf"
 # ---------------------------------------------------------------------------
 # Normalized post-avar coordinates: (w_norm, d_norm, h_norm) -> (k_v_base, k_h_base, s_x, s_y)
 MASTER_TABLE = [
-    # Default Regular Normal (EXACT original YetHangulGothicJamo-Regular!)
+    # Default location uses the source cubic outlines before quadratic conversion.
     ((0.0,   0.0,   0.0), (1.00, 1.00, 1.00, 1.00)),
     # Pure 1D wght (v4.2 calibrated to Naver NanumBarunGothic UL/L/R/B + breathable Black)
     ((-1.0,  0.0,   0.0), (0.31, 0.35, 1.00, 1.00)),   # Thin 100
@@ -299,7 +299,7 @@ def _process_chunk(tasks: List[Tuple[str, str, int]]):
 
             # Weight-aware centering shift matching aw_new = aw0*sx + d_aw(wn):
             # - aw0 > 0 (full syllable / ljmo / Latin): shift right by +0.5 * d_aw
-            # - aw0 == 0 (negative-x vjmo / tjmo anchored to 892*sx + d_aw): shift LEFT by -0.5 * d_aw -> 0.000u EXACT!
+            # - aw0 == 0 (negative-x vjmo / tjmo anchored to 892*sx + d_aw): shift LEFT by -0.5 * d_aw -> align the component with the initial!
             d_aw = weight_aw_delta_norm(wn, aw0 if aw0 > 0 else 892)
             x_shift = (0.5 * d_aw) if aw0 > 0 else (-0.5 * d_aw)
             aw_m = aw_masters[mi]
@@ -545,7 +545,7 @@ def build():
     gvar.reserved = 0
     gvar.variations = {}
 
-    # Build HVAR deltas directly via VAR_MODEL so HVAR and gvar phantom points agree 100.000% everywhere!
+    # Derive HVAR advance deltas from the same master values as the gvar phantom points.
     hvar_deltas_by_gn = {}  # gn -> dict(region_key -> delta_int)
     active_region_keys = []
     region_key_to_dict = {}
