@@ -4,6 +4,12 @@ The build starts with the supplied regular CFF outlines. It classifies contours,
 
 The design space has 19 solved locations. Regular, Thin, Bold and Black define the weight line. The remaining locations sample width, height and selected combinations. Intermediate locations use OpenType variation-region interpolation. The build converts compatible cubic masters to quadratic together, fits `gvar` deltas, and builds a separate region store for advance widths. Zero-advance vowel and final components need the same origin convention as the advancing initial.
 
+## Short diagonal strokes in crowded initials
+
+The first `ㅈ` in Hanyang `U+F267` has a short right leg. The source outline cuts its tip at an angle to leave room for the next consonant. In v1.0.0 the inner wall of that leg turned upward at weight 100, collapsing the visible fork. The v1.0.1 solver recognizes oblique straight and gently curved end caps, filters stroke-width samples that span two legs, and checks the nearby white space when identifying a clipped leg. During thinning it constrains the separation of the two walls, the direction of the tip and the reach of the leg. Detection uses the regular outline geometry.
+
+`tools/verify_release.py` locates the two ends of each wall in the regular TrueType outline, then follows the same points in FreeType across the three axes. It checks wall direction and wall order for `U+F265`, `U+F266`, `U+F267` and their shared initial design in the unencoded component `cid28154`.
+
 ## Anisotropic scaling correction
 
 Let two locally parallel stroke boundaries have unit normal \(n\) and perpendicular separation \(d\). If the design is stretched by \(S=\mathrm{diag}(s_x,s_y)\), then the new unit normal is \(S^{-T}n/\lVert S^{-T}n\rVert\). The perpendicular separation becomes

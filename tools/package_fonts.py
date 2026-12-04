@@ -8,7 +8,7 @@ from weight_slice import weight_only
 ROOT = Path(__file__).resolve().parents[1]
 DESIGN = ROOT / "build" / "designspace.ttf"
 DIST = ROOT / "dist"
-VERSION = "1.000"
+VERSION = "1.001"
 
 
 def set_names(font, family, ps):

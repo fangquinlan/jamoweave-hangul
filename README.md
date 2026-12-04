@@ -4,24 +4,24 @@
 
 **JamoWeave Hangul 是一款支持古韩文（옛한글）的开源韩文可变字体。** 它可以把拆开输入的古韩文字母组合成音节，并把单、双旁点排在音节左侧。现代韩文和古韩文共用字重、字宽、字高三个可变轴。
 
-![《训民正音》中的月与星。月字使用古元音 ㆍ，左边有一个朱色旁点，星字左边有两个。](docs/images/moon-and-star.png)
+![左侧光点在字重、字宽和字高构成的立方体中沿曲线移动。右上是月与星，右下是两个结构密集的汉阳古韩文音节，四个字随光点同步变形。](docs/images/old-hangul-axes.gif)
 
-*《训民正音·用字例》用 `ᄃᆞᆯ〮` 表示“月”，用 `별〯` 表示“星”。图中给旁点单独上色，方便看清它与音节的位置。[查看原文](https://zh.wikisource.org/wiki/訓民正音#用字例)*
+左侧光点的三个坐标就是字重 `wght`、字宽 `wdth` 和字高 `HGHT`。右边四个字在每一帧都用这组轴值渲染。看下排两个字，尤其是右下角 `U+F267` 的终声，三个辅音挤在同一格里，笔画会随光点一起变粗、收窄或拉高。
+
+下排直接使用汉阳私用区（PUA）的两个旧码。`U+E9F8` 可拆为 **2 个初声 + 3 个中声 + 2 个终声**，`U+F267` 是 **3 + 2 + 3**，也是表中拆写最长的音节。两者都能用标准 Unicode 字母序列表示。[KTUG 汉阳字母拆分表](data/hypua2jamodecomposed.txt)
 
 ## 下载
 
-| 字体家族 | 可变轴 | 下载 v1.0.0 |
+| 字体家族 | 可变轴 | 下载 v1.0.1 |
 | --- | --- | --- |
-| JamoWeave Hangul | 字重 `wght` 100–900、字宽 `wdth` 75–125、字高 `HGHT` 80–120 | [TTF](https://github.com/fangquinlan/jamoweave-hangul/releases/download/v1.0.0/JamoWeaveHangul-VF.ttf) · [WOFF2](https://github.com/fangquinlan/jamoweave-hangul/releases/download/v1.0.0/JamoWeaveHangul-VF.woff2) |
-| JamoWeave Hangul Weight | 字重 `wght` 100–900 | [TTF](https://github.com/fangquinlan/jamoweave-hangul/releases/download/v1.0.0/JamoWeaveHangulWeight-VF.ttf) · [WOFF2](https://github.com/fangquinlan/jamoweave-hangul/releases/download/v1.0.0/JamoWeaveHangulWeight-VF.woff2) |
+| JamoWeave Hangul | 字重 `wght` 100–900、字宽 `wdth` 75–125、字高 `HGHT` 80–120 | [TTF](https://github.com/fangquinlan/jamoweave-hangul/releases/download/v1.0.1/JamoWeaveHangul-VF.ttf) · [WOFF2](https://github.com/fangquinlan/jamoweave-hangul/releases/download/v1.0.1/JamoWeaveHangul-VF.woff2) |
+| JamoWeave Hangul Weight | 字重 `wght` 100–900 | [TTF](https://github.com/fangquinlan/jamoweave-hangul/releases/download/v1.0.1/JamoWeaveHangulWeight-VF.ttf) · [WOFF2](https://github.com/fangquinlan/jamoweave-hangul/releases/download/v1.0.1/JamoWeaveHangulWeight-VF.woff2) |
 
-TTF 用于系统安装和设计软件，WOFF2 用于网页。只需要调字重时，可选单轴版，其 WOFF2 为 **3.89 MiB**，古韩文组字能力与三轴版相同。两款默认字重均为 400，单轴版将字宽和字高固定为 100。[所有发行版本与校验文件](https://github.com/fangquinlan/jamoweave-hangul/releases)
+TTF 用于系统安装和设计软件，WOFF2 用于网页。只需要调字重时，可选单轴版，其 WOFF2 为 **3.88 MiB**，古韩文组字能力与三轴版相同。两款默认字重均为 400，单轴版将字宽和字高固定为 100。[所有发行版本与校验文件](https://github.com/fangquinlan/jamoweave-hangul/releases)
 
-## 同一对字，三个可变轴
+![《训民正音》中的月与星。月字使用古元音 ㆍ，左边有一个朱色旁点，星字左边有两个。](docs/images/moon-and-star.png)
 
-![月与星保持同一基线，依次由细变粗、由窄变宽、由矮变高，三个读数显示当前的轴值。](docs/images/old-hangul-axes.gif)
-
-动图用三轴发行版渲染。每次只改一个轴，另外两个保持默认值。可以留意“月”字中部的古元音 `ㆍ`，以及两个音节左侧的旁点随字形变化的位置。
+*《训民正音·用字例》用 `ᄃᆞᆯ〮` 表示“月”，用 `별〯` 表示“星”。图中给旁点单独上色，方便看清它与音节的位置。[查看原文](https://zh.wikisource.org/wiki/訓民正音#用字例)*
 
 ## 韩文覆盖
 
@@ -73,7 +73,7 @@ python tools/verify_release.py
 
 `dist/` 包含两个 TTF、两个 WOFF2 和 SHA-256 校验文件。`build/verification.json` 记录实际运行的验证结果。要运行浏览器测试，从根目录执行 `python -m http.server --bind 127.0.0.1 8000`，在浏览器打开 `http://127.0.0.1:8000/tests/browser.html`，点击 **Run checks**。
 
-[字形求解与间距公式](ALGORITHM.md) · [v1.0.0 实测与文件体积](VERIFICATION.md) · [输入字体与设计来源](sources/README.md) · [汉阳映射表](data/README.md)
+[字形求解与间距公式](ALGORITHM.md) · [v1.0.1 实测与文件体积](VERIFICATION.md) · [输入字体与设计来源](sources/README.md) · [汉阳映射表](data/README.md)
 
 ## 许可
 

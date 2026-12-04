@@ -1,3 +1,21 @@
+# v1.0.1 verification
+
+| Artifact | Bytes | MiB |
+| --- | ---: | ---: |
+| `JamoWeaveHangul-VF.ttf` | 40,633,932 | 38.75 |
+| `JamoWeaveHangul-VF.woff2` | 17,266,036 | 16.47 |
+| `JamoWeaveHangulWeight-VF.ttf` | 11,434,816 | 10.91 |
+| `JamoWeaveHangulWeight-VF.woff2` | 4,067,948 | 3.88 |
+
+### Shaping, weight slice and file formats
+
+- Both editions contain 17,066 code points and 20,682 glyphs. Regular shaping matched the source in 15,897 Hanyang checks and all 64 historical words. HarfBuzz also passed 155,267 split/joined comparisons and 88,724 comparisons between editions.
+- At ten weights along the default-width and default-height line, the editions matched in all 206,820 FreeType outline and metric comparisons. Their 60,434 retained weight tuples matched. Both WOFF2 files passed decoded-table comparison with their corresponding TTFs.
+- Google Chrome 158 passed 162 raster comparisons across the four font files and 168 split/joined raster comparisons. These include the Hanyang, composed-jamo and eight-jamo spellings of `U+F267`.
+- Across 18 non-default masters per drawn glyph, the solver used its affine fallback 6 times. The release report records the counts by glyph category.
+
+[Download the machine-readable v1.0.1 report](https://github.com/fangquinlan/jamoweave-hangul/releases/download/v1.0.1/verification-v1.0.1.json)
+
 # v1.0.0 verification
 
 | Artifact | Bytes | MiB |

@@ -4,24 +4,24 @@
 
 **JamoWeave Hangul은 옛한글과 현대 한글을 함께 조판할 수 있는 오픈 소스 가변 글꼴입니다.** 낱자로 풀어 입력한 옛한글을 한 음절로 모아 쓰고, 한 점과 두 점 방점을 음절 왼쪽에 놓습니다. 옛 문헌의 표기를 그대로 유지하면서 글자의 굵기와 너비, 높이를 조절할 수 있습니다.
 
-![훈민정음에 나오는 달과 별. 달의 옛 표기에는 아래아가 있고 음절 왼쪽에 방점 한 점이 있다. 별 왼쪽에는 방점 두 점이 있다.](docs/images/moon-and-star.png)
+![굵기·너비·높이를 세 축으로 삼은 정육면체 안에서 점이 곡선을 그린다. 점이 움직이면 달과 별, 자모가 촘촘히 모인 한양 옛한글 두 음절의 글자꼴이 함께 바뀐다.](docs/images/old-hangul-axes.gif)
 
-*『훈민정음』 「용자례」에는 달을 `ᄃᆞᆯ〮`, 별을 `별〯`로 적었습니다. 글꼴 보기에서는 방점의 위치를 알아보기 쉽도록 방점에만 다른 색을 입혔습니다. [원문 보기](https://zh.wikisource.org/wiki/訓民正音#用字例)*
+점의 세 좌표는 굵기(`wght`), 너비(`wdth`), 높이(`HGHT`)를 나타냅니다. 매 프레임마다 네 음절에 같은 값이 적용됩니다. 오른쪽 아래 `U+F267`의 받침에는 자음 셋이 들어 있습니다. 점이 움직일 때 받침의 획 굵기와 가로세로 비율이 어떻게 달라지는지 살펴보세요.
+
+아랫줄은 한양 사용자 영역(PUA)의 옛 코드를 직접 사용합니다. `U+E9F8`을 낱자로 풀면 **초성 2자, 중성 3자, 종성 2자**입니다. `U+F267`은 **3자·2자·3자**로, 대응표에서 가장 길게 풀리는 음절입니다. 두 음절 모두 표준 유니코드 자모열로도 적을 수 있습니다. [KTUG 한양 자모 분해표](data/hypua2jamodecomposed.txt)
 
 ## 내려받기
 
-| 글꼴 가족 | 가변 축 | v1.0.0 내려받기 |
+| 글꼴 가족 | 가변 축 | v1.0.1 내려받기 |
 | --- | --- | --- |
-| JamoWeave Hangul | 굵기 `wght` 100–900, 너비 `wdth` 75–125, 높이 `HGHT` 80–120 | [TTF](https://github.com/fangquinlan/jamoweave-hangul/releases/download/v1.0.0/JamoWeaveHangul-VF.ttf) · [WOFF2](https://github.com/fangquinlan/jamoweave-hangul/releases/download/v1.0.0/JamoWeaveHangul-VF.woff2) |
-| JamoWeave Hangul Weight | 굵기 `wght` 100–900 | [TTF](https://github.com/fangquinlan/jamoweave-hangul/releases/download/v1.0.0/JamoWeaveHangulWeight-VF.ttf) · [WOFF2](https://github.com/fangquinlan/jamoweave-hangul/releases/download/v1.0.0/JamoWeaveHangulWeight-VF.woff2) |
+| JamoWeave Hangul | 굵기 `wght` 100–900, 너비 `wdth` 75–125, 높이 `HGHT` 80–120 | [TTF](https://github.com/fangquinlan/jamoweave-hangul/releases/download/v1.0.1/JamoWeaveHangul-VF.ttf) · [WOFF2](https://github.com/fangquinlan/jamoweave-hangul/releases/download/v1.0.1/JamoWeaveHangul-VF.woff2) |
+| JamoWeave Hangul Weight | 굵기 `wght` 100–900 | [TTF](https://github.com/fangquinlan/jamoweave-hangul/releases/download/v1.0.1/JamoWeaveHangulWeight-VF.ttf) · [WOFF2](https://github.com/fangquinlan/jamoweave-hangul/releases/download/v1.0.1/JamoWeaveHangulWeight-VF.woff2) |
 
-컴퓨터에 설치할 때는 TTF를, 웹에 올릴 때는 WOFF2를 사용하세요. 굵기만 조절한다면 같은 옛한글 조판 기능을 담은 **3.89 MiB WOFF2**를 사용할 수 있습니다. 두 글꼴의 기본 굵기는 400이며, 굵기 축만 있는 글꼴은 너비와 높이가 100으로 고정됩니다. [전체 릴리스 및 체크섬](https://github.com/fangquinlan/jamoweave-hangul/releases)
+컴퓨터에 설치할 때는 TTF를, 웹에 올릴 때는 WOFF2를 사용하세요. 굵기만 조절한다면 같은 옛한글 조판 기능을 담은 **3.88 MiB WOFF2**를 사용할 수 있습니다. 두 글꼴의 기본 굵기는 400이며, 굵기 축만 있는 글꼴은 너비와 높이가 100으로 고정됩니다. [전체 릴리스 및 체크섬](https://github.com/fangquinlan/jamoweave-hangul/releases)
 
-## 달과 별로 보는 세 가지 축
+![훈민정음에 나오는 달과 별. 달의 옛 표기에는 아래아가 있고 음절 왼쪽에 방점 한 점이 있다. 별 왼쪽에는 방점 두 점이 있다.](docs/images/moon-and-star.png)
 
-![달과 별의 기준선은 그대로이고 글자의 굵기, 너비, 높이가 차례로 변한다. 아래에는 각 축의 현재 값이 표시된다.](docs/images/old-hangul-axes.gif)
-
-배포한 세 축 글꼴로 만든 애니메이션입니다. 한 번에 한 축만 움직이고 나머지 두 축은 기본값을 유지합니다. 글자의 윤곽이 변할 때 달 가운데의 아래아(`ㆍ`)와 두 음절 왼쪽의 방점이 어디에 놓이는지 살펴보세요.
+*『훈민정음』 「용자례」에는 달을 `ᄃᆞᆯ〮`, 별을 `별〯`로 적었습니다. 글꼴 보기에서는 방점의 위치를 알아보기 쉽도록 방점에만 다른 색을 입혔습니다. [원문 보기](https://zh.wikisource.org/wiki/訓民正音#用字例)*
 
 ## 지원 문자
 
@@ -73,7 +73,7 @@ python tools/verify_release.py
 
 `dist/`에는 TTF 두 개, WOFF2 두 개와 SHA-256 체크섬이 생성됩니다. 검증 결과는 `build/verification.json`에 기록됩니다. 브라우저에서 확인하려면 저장소 루트에서 `python -m http.server --bind 127.0.0.1 8000`을 실행한 뒤 `http://127.0.0.1:8000/tests/browser.html`을 열고 **Run checks**를 누르세요.
 
-[윤곽선 생성 알고리즘과 간격 계산식](ALGORITHM.md) · [v1.0.0 검증 결과와 파일 크기](VERIFICATION.md) · [원본 글꼴과 디자인 출처](sources/README.md) · [한양 코드 대응표](data/README.md)
+[윤곽선 생성 알고리즘과 간격 계산식](ALGORITHM.md) · [v1.0.1 검증 결과와 파일 크기](VERIFICATION.md) · [원본 글꼴과 디자인 출처](sources/README.md) · [한양 코드 대응표](data/README.md)
 
 ## 라이선스와 제작 정보
 

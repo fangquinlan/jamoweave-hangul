@@ -4,24 +4,24 @@
 
 **JamoWeave Hangul is an open-source Korean variable font for Old Hangul (옛한글) and modern Korean.** It shapes sequences of Hangul jamo into syllable blocks and places single and double tone marks to their left. Weight, width and height are adjustable in both historical and modern text.
 
-![Two words from the Hunminjeongeum. Moon contains the historical vowel arae-a and has one highlighted tone dot on the left. Star has two.](docs/images/moon-and-star.png)
+![A point traces a curve through a cube of weight, width and height. Moon, star and two densely packed Hanyang syllables change together as the point moves.](docs/images/old-hangul-axes.gif)
 
-*The examples section of the Hunminjeongeum gives `ᄃᆞᆯ〮` for “moon” and `별〯` for “star.” The tone marks are colored separately in the specimen so you can see where they sit. [Read the source text](https://zh.wikisource.org/wiki/訓民正音#用字例)*
+The point’s coordinates set weight (`wght`), width (`wdth`) and height (`HGHT`) for all four syllables in each frame. Watch the final consonant cluster in the lower-right syllable, `U+F267`. Three consonants share the bottom of the block as the strokes grow heavier, narrower or taller.
+
+The bottom row uses two legacy Hanyang private-use (PUA) code points directly. `U+E9F8` breaks down into **2 initial, 3 medial and 2 final jamo**. `U+F267` has **3 + 2 + 3**, the longest decomposition in the table. Both syllables can also be written as standard Unicode jamo sequences. [KTUG Hanyang decomposition table](data/hypua2jamodecomposed.txt)
 
 ## Download
 
-| Family | Variable axes | Download v1.0.0 |
+| Family | Variable axes | Download v1.0.1 |
 | --- | --- | --- |
-| JamoWeave Hangul | Weight `wght` 100–900, width `wdth` 75–125, height `HGHT` 80–120 | [TTF](https://github.com/fangquinlan/jamoweave-hangul/releases/download/v1.0.0/JamoWeaveHangul-VF.ttf) · [WOFF2](https://github.com/fangquinlan/jamoweave-hangul/releases/download/v1.0.0/JamoWeaveHangul-VF.woff2) |
-| JamoWeave Hangul Weight | Weight `wght` 100–900 | [TTF](https://github.com/fangquinlan/jamoweave-hangul/releases/download/v1.0.0/JamoWeaveHangulWeight-VF.ttf) · [WOFF2](https://github.com/fangquinlan/jamoweave-hangul/releases/download/v1.0.0/JamoWeaveHangulWeight-VF.woff2) |
+| JamoWeave Hangul | Weight `wght` 100–900, width `wdth` 75–125, height `HGHT` 80–120 | [TTF](https://github.com/fangquinlan/jamoweave-hangul/releases/download/v1.0.1/JamoWeaveHangul-VF.ttf) · [WOFF2](https://github.com/fangquinlan/jamoweave-hangul/releases/download/v1.0.1/JamoWeaveHangul-VF.woff2) |
+| JamoWeave Hangul Weight | Weight `wght` 100–900 | [TTF](https://github.com/fangquinlan/jamoweave-hangul/releases/download/v1.0.1/JamoWeaveHangulWeight-VF.ttf) · [WOFF2](https://github.com/fangquinlan/jamoweave-hangul/releases/download/v1.0.1/JamoWeaveHangulWeight-VF.woff2) |
 
-Install the TTF for desktop use or serve the WOFF2 on the web. If you only need weight, the smaller edition provides the same Old Hangul shaping in a **3.89 MiB WOFF2**. Both families default to weight 400. The weight-only edition keeps width and height at 100. [All releases and checksums](https://github.com/fangquinlan/jamoweave-hangul/releases)
+Install the TTF for desktop use or serve the WOFF2 on the web. If you only need weight, the smaller edition provides the same Old Hangul shaping in a **3.88 MiB WOFF2**. Both families default to weight 400. The weight-only edition keeps width and height at 100. [All releases and checksums](https://github.com/fangquinlan/jamoweave-hangul/releases)
 
-## Two words across three axes
+![Two words from the Hunminjeongeum. Moon contains the historical vowel arae-a and has one highlighted tone dot on the left. Star has two.](docs/images/moon-and-star.png)
 
-![Moon and star on a fixed baseline, moving from thin to heavy, narrow to wide, then short to tall. Three readouts show the current values.](docs/images/old-hangul-axes.gif)
-
-The animation uses the released three-axis font. Each axis moves in turn while the other two stay at their defaults. Follow the **arae-a** (`ㆍ`) inside “moon” and the tone marks beside each block as the outlines change.
+*The examples section of the Hunminjeongeum gives `ᄃᆞᆯ〮` for “moon” and `별〯` for “star.” The tone marks are colored separately in the specimen so you can see where they sit. [Read the source text](https://zh.wikisource.org/wiki/訓民正音#用字例)*
 
 ## Character coverage
 
@@ -73,7 +73,7 @@ python tools/verify_release.py
 
 `dist/` contains two TTFs, two WOFF2s and SHA-256 checksums. The verification script writes its results to `build/verification.json`. To run the browser checks, start `python -m http.server --bind 127.0.0.1 8000` from the repository root, open `http://127.0.0.1:8000/tests/browser.html` and select **Run checks**.
 
-[Outline solver and spacing formulas](ALGORITHM.md) · [v1.0.0 checks and file sizes](VERIFICATION.md) · [Outline and design sources](sources/README.md) · [Hanyang mapping tables](data/README.md)
+[Outline solver and spacing formulas](ALGORITHM.md) · [v1.0.1 checks and file sizes](VERIFICATION.md) · [Outline and design sources](sources/README.md) · [Hanyang mapping tables](data/README.md)
 
 ## License and credits
 

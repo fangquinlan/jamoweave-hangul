@@ -32,8 +32,9 @@ async function verifyBrowser() {
   function same(a,b) {
     return a[0]===b[0] && a[1].length===b[1].length && a[1].every((v,i)=>i%4!==3 || v===b[1][i]);
   }
-  const samples=["논〮ᄀ고ᅡᆯᆨ〯비","ᄅᄀ가〮","ꥼᆞᇰ〯","㈝㈞㉼㉽","\uffa1\uffc2한글","㉠㉡㈜㉿","\ue493〮"];
-  const pairs=[["ᄀ고ᅡᆯᆨ〯","꽑〯"],["ᄅᄀ가","\ue493"],["ᅙᅙᆞᇰ〮","ꥼᆞᇰ〮"],["고ᅡ","과"],["갈ᆨ","갉"]];
+  const samples=["논〮ᄀ고ᅡᆯᆨ〯비","ᄅᄀ가〮","ꥼᆞᇰ〯","㈝㈞㉼㉽","\uffa1\uffc2한글","㉠㉡㈜㉿","\ue493〮","\uf267","\ue9f8"];
+  const pairs=[["ᄀ고ᅡᆯᆨ〯","꽑〯"],["ᄅᄀ가","\ue493"],["ᅙᅙᆞᇰ〮","ꥼᆞᇰ〮"],["고ᅡ","과"],["갈ᆨ","갉"],
+               ["\uf267","\ua978\u1166\ud7d7"],["\uf267","\u110c\u110c\u1112\u1165\u1175\u11af\u11af\u11bf"]];
   let raster=0, split=0;
   for (const weight of [100,200,400,575,700,900]) {
     for (const s of samples) {

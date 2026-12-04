@@ -4,24 +4,24 @@
 
 **JamoWeave Hangul は、古ハングル（옛한글）と現代ハングルの両方を組めるオープンソースのバリアブルフォントです。** 個別に入力した字母を一つの音節に組み、声調を示す一点・二点の傍点をその左に配置します。古い綴りのまま、ウェイト・字幅・字高を調整できます。
 
-![『訓民正音』に見える「月」と「星」。月の字には古い母音 ㆍ があり、音節の左に色を変えた傍点が一つ、星の字には二つある。](docs/images/moon-and-star.png)
+![ウェイト・字幅・字高を三軸とする立方体の中で点が曲線を描く。その動きに合わせて、月と星、字母の密集した二つの漢陽音節の字形が一緒に変わる。](docs/images/old-hangul-axes.gif)
 
-*『訓民正音』の「用字例」では、`ᄃᆞᆯ〮` は「月」、`별〯` は「星」を表します。見本では、傍点の位置が分かるように、その部分だけ色を変えています。[原文を読む](https://zh.wikisource.org/wiki/訓民正音#用字例)*
+点の三つの座標がウェイト（`wght`）、字幅（`wdth`）、字高（`HGHT`）を表し、各フレームで四つの音節に同じ値が適用されます。右下の `U+F267` では、音節の下部に三つの子音字が並びます。点を目で追うと、終声の複雑な形が太さや縦横の比率とともに変わる様子が分かります。
+
+下段の二字は漢陽の私用領域（PUA）の符号を直接使っています。`U+E9F8` は **初声 2 字・中声 3 字・終声 2 字**、`U+F267` は **3・2・3 字**に分解でき、後者はこの対応表で最長です。どちらの音節も標準の Unicode 字母列で表せます。[KTUG 漢陽字母分解表](data/hypua2jamodecomposed.txt)
 
 ## ダウンロード
 
-| ファミリー | 可変軸 | v1.0.0 |
+| ファミリー | 可変軸 | v1.0.1 |
 | --- | --- | --- |
-| JamoWeave Hangul | ウェイト `wght` 100–900、字幅 `wdth` 75–125、字高 `HGHT` 80–120 | [TTF](https://github.com/fangquinlan/jamoweave-hangul/releases/download/v1.0.0/JamoWeaveHangul-VF.ttf) · [WOFF2](https://github.com/fangquinlan/jamoweave-hangul/releases/download/v1.0.0/JamoWeaveHangul-VF.woff2) |
-| JamoWeave Hangul Weight | ウェイト `wght` 100–900 | [TTF](https://github.com/fangquinlan/jamoweave-hangul/releases/download/v1.0.0/JamoWeaveHangulWeight-VF.ttf) · [WOFF2](https://github.com/fangquinlan/jamoweave-hangul/releases/download/v1.0.0/JamoWeaveHangulWeight-VF.woff2) |
+| JamoWeave Hangul | ウェイト `wght` 100–900、字幅 `wdth` 75–125、字高 `HGHT` 80–120 | [TTF](https://github.com/fangquinlan/jamoweave-hangul/releases/download/v1.0.1/JamoWeaveHangul-VF.ttf) · [WOFF2](https://github.com/fangquinlan/jamoweave-hangul/releases/download/v1.0.1/JamoWeaveHangul-VF.woff2) |
+| JamoWeave Hangul Weight | ウェイト `wght` 100–900 | [TTF](https://github.com/fangquinlan/jamoweave-hangul/releases/download/v1.0.1/JamoWeaveHangulWeight-VF.ttf) · [WOFF2](https://github.com/fangquinlan/jamoweave-hangul/releases/download/v1.0.1/JamoWeaveHangulWeight-VF.woff2) |
 
-デスクトップには TTF、ウェブには WOFF2 をお使いください。太さだけを変えたい場合は、古ハングルの組版機能をそのまま使える軽量なウェイト軸版（**WOFF2 で 3.89 MiB**）が適しています。両版とも標準ウェイトは 400 で、ウェイト軸版の字幅と字高は 100 に固定されています。[リリース一覧とチェックサム](https://github.com/fangquinlan/jamoweave-hangul/releases)
+デスクトップには TTF、ウェブには WOFF2 をお使いください。太さだけを変えたい場合は、古ハングルの組版機能をそのまま使える軽量なウェイト軸版（**WOFF2 で 3.88 MiB**）が適しています。両版とも標準ウェイトは 400 で、ウェイト軸版の字幅と字高は 100 に固定されています。[リリース一覧とチェックサム](https://github.com/fangquinlan/jamoweave-hangul/releases)
 
-## 「月」と「星」で見る三つの軸
+![『訓民正音』に見える「月」と「星」。月の字には古い母音 ㆍ があり、音節の左に色を変えた傍点が一つ、星の字には二つある。](docs/images/moon-and-star.png)
 
-![月と星の字が同じベースライン上で、順に細く・太く、狭く・広く、低く・高く変化する。下に三つの軸の値を表示。](docs/images/old-hangul-axes.gif)
-
-アニメーションは三軸版の配布フォントで描画しています。一度に動かす軸は一つで、残りの二軸は標準値のままです。「月」の中央にある母音字 `ㆍ` と、各音節の左にある傍点の位置を見比べてみてください。
+*『訓民正音』の「用字例」では、`ᄃᆞᆯ〮` は「月」、`별〯` は「星」を表します。見本では、傍点の位置が分かるように、その部分だけ色を変えています。[原文を読む](https://zh.wikisource.org/wiki/訓民正音#用字例)*
 
 ## 収録文字
 
@@ -73,7 +73,7 @@ python tools/verify_release.py
 
 `dist/` に TTF 2 本、WOFF2 2 本と SHA-256 チェックサムが、`build/verification.json` に検証結果が出力されます。ブラウザーでの検証は、ルートで `python -m http.server --bind 127.0.0.1 8000` を起動し、`http://127.0.0.1:8000/tests/browser.html` で **Run checks** を選びます。
 
-[アウトラインの計算と字間の式](ALGORITHM.md) · [v1.0.0 の検証結果とファイルサイズ](VERIFICATION.md) · [元フォントとデザイン](sources/README.md) · [漢陽の対応表](data/README.md)
+[アウトラインの計算と字間の式](ALGORITHM.md) · [v1.0.1 の検証結果とファイルサイズ](VERIFICATION.md) · [元フォントとデザイン](sources/README.md) · [漢陽の対応表](data/README.md)
 
 ## ライセンスとクレジット
 

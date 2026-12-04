@@ -549,32 +549,39 @@ def analyze_glyph_geometry(o: CubicOutline, P: SolverParams):
         if mp < 0 or mn < 0 or mp == mn:
             continue
         cln = seg_chord_lens[m]
-        if not o.is_cubic[m] and cln > 1.0:
-            T_cur = o.eval_tangent(m, 0.5, X)
+        is_flat_cubic_cap = False
+        if o.is_cubic[m] and contour_seg_cnt[c] > 4 and 14.0 <= cln <= t_max_cap:
+            v_c = X[o.p3[m]] - X[o.p0[m]]
+            nx_c, ny_c = -v_c[1] / cln, v_c[0] / cln
+            d1_c = abs(float((X[o.p1[m], 0] - X[o.p0[m], 0]) * nx_c + (X[o.p1[m], 1] - X[o.p0[m], 1]) * ny_c))
+            d2_c = abs(float((X[o.p2[m], 0] - X[o.p0[m], 0]) * nx_c + (X[o.p2[m], 1] - X[o.p0[m], 1]) * ny_c))
+            if max(d1_c, d2_c) <= 0.16 * cln:
+                is_flat_cubic_cap = True
+        if (not o.is_cubic[m] and cln > 1.0) or is_flat_cubic_cap:
+            if is_flat_cubic_cap:
+                v_c = X[o.p3[m]] - X[o.p0[m]]
+                T_cur = v_c / cln
+            else:
+                T_cur = o.eval_tangent(m, 0.5, X)
             T_p = o.eval_tangent(mp, 0.98, X)
             T_n = o.eval_tangent(mn, 0.02, X)
             dot_pn = float(T_p[0] * T_n[0] + T_p[1] * T_n[1])
             dot_pc = abs(float(T_p[0] * T_cur[0] + T_p[1] * T_cur[1]))
             dot_nc = abs(float(T_n[0] * T_cur[0] + T_n[1] * T_cur[1]))
 
-            # 1) Pure CONVEX OUTER stroke end-cap (e.g. ᇰ top cap, ㅏ right cap, ㅗ top cap, ㄱ ends):
-            #    MUST be on an outer contour, flanking edges antiparallel, AND BOTH corners convex turns
-            #    into ink (cross * csign > 0.5) so concave recess walls (ㅗ stem side, ㄹ bridge) & holes (ㅂ, ㅁ)
-            #    are NEVER misclassified as end-caps!
+            # 1) Pure CONVEX OUTER stroke end-cap (linear OR gently-curved cubic like 쫗 m=40 / ㅉ / ㅆ!):
             csign_c = contour_in_sign[c]
             cross_pc = float(T_p[0] * T_cur[1] - T_p[1] * T_cur[0]) * csign_c
             cross_cn = float(T_cur[0] * T_n[1] - T_cur[1] * T_n[0]) * csign_c
-            # On standalone 4-sided rectangular bars/dots (like ㅎ/ㅊ top stroke!), NEVER mark all 4 sides
-            # as end-caps — only genuine elongated end-caps strictly shorter than flanking sides (cln < 0.72 * L_side)!
             rect_ok = True
             if contour_seg_cnt[c] == 4:
                 avg_side = 0.5 * (seg_chord_lens[mp] + seg_chord_lens[mn])
                 if cln >= 0.72 * avg_side:
                     rect_ok = False
-            if rect_ok and (not is_hole_contour[c]) and cln <= t_max_cap and dot_pn < -0.75 and dot_pc < 0.45 and dot_nc < 0.45 and cross_pc > 0.5 and cross_cn > 0.5:
+            if rect_ok and (not is_hole_contour[c]) and cln <= t_max_cap and dot_pn < -0.75 and dot_pc < 0.85 and dot_nc < 0.85 and cross_pc > 0.42 and cross_cn > 0.42:
                 is_end_cap[m] = True
-                # Only treat as a protruding tick on connected contours (> 4 segs, like ㆁ top tick, ㅏ arm, ㅗ stem!)
-                if contour_seg_cnt[c] > 4:
+                # Only treat as a protruding tick on connected contours (> 4 segs, linear perpendicular caps like ㆁ, ㅏ, ㅗ!)
+                if (not o.is_cubic[m]) and contour_seg_cnt[c] > 4 and dot_pc < 0.45 and dot_nc < 0.45:
                     for ms in (mp, mn):
                         if not o.is_cubic[ms]:
                             ls = seg_chord_lens[ms]
@@ -586,10 +593,8 @@ def analyze_glyph_geometry(o: CubicOutline, P: SolverParams):
                                     ux, uy = v[0] / ls, v[1] / ls
                                     tick_sides.append((i0s, i3s, ux, uy, ls))
 
-            # 2) Sharp triangle / acute-corner bevel (e.g. ㅿ top apex L=26u & bottom corners L=17u!):
-            #    Short linear segment (3..36u) where at least one neighbor is oblique/sloped (0.18 < |T·T_cur| < 0.95)
-            #    and neighbors are NOT antiparallel (so it's a corner bevel, not a narrow bar end-cap!).
-            elif 3.0 < cln <= 36.0 and dot_pn > -0.60 and (dot_pc > 0.18 or dot_nc > 0.18):
+            # 2) Sharp triangle / acute-corner bevel (linear only, e.g. ㅿ top apex L=26u & bottom corners L=17u!):
+            elif (not o.is_cubic[m]) and 3.0 < cln <= 36.0 and dot_pn > -0.60 and (dot_pc > 0.18 or dot_nc > 0.18):
                 i0, i3 = int(o.p0[m]), int(o.p3[m])
                 apex_bevels.append((i0, i3, X[i3, 0] - X[i0, 0], X[i3, 1] - X[i0, 1], cln))
 
@@ -705,6 +710,23 @@ def analyze_glyph_geometry(o: CubicOutline, P: SolverParams):
             t2 = float(seg_t0[k] + bv[i] * (seg_t1[k] - seg_t0[k]))
             init_sample_d0[(m1, t1)] = d
             stem_pairs.append((m1, t1, m2, t2, d, N_in_arr[i], T_arr[i], samples_ds[i] * (-dot_n), samples_sign[i]))
+
+        # Per-glyph cross-crotch outlier stem filter: rejects bogus double-leg rays spanning
+        # > 1.38x the glyph's own stem thickness (fixes narrow triple-cluster ㅉㅎ in U+F264..F267!)
+        if len(stem_pairs) >= 6:
+            v_raw = [sp[4] for sp in stem_pairs if abs(sp[5][0]) > 0.75 and sp[4] < 105.0]
+            h_raw = [sp[4] for sp in stem_pairs if abs(sp[5][1]) > 0.75 and sp[4] < 105.0]
+            all_raw = [sp[4] for sp in stem_pairs if sp[4] < 105.0]
+            t_bv = max(float(np.median(v_raw)) if v_raw else (float(np.median(all_raw)) if all_raw else P.t_ref_v), 60.0)
+            t_bh = max(float(np.median(h_raw)) if h_raw else (float(np.median(all_raw)) if all_raw else P.t_ref_h), 55.0)
+            kept_sp = []
+            init_sample_d0 = {}
+            for sp in stem_pairs:
+                m1_, t1_, _, _, d_, n_, _, _, _ = sp
+                if d_ <= 1.38 * math.hypot(t_bv * float(n_[0]), t_bh * float(n_[1])):
+                    kept_sp.append(sp)
+                    init_sample_d0[(m1_, t1_)] = d_
+            stem_pairs = kept_sp
 
     # Collect diagonal/curved sample points (including uncovered bend segments like 뢪 m=42@0.35..0.95!)
     diag_samples = []  # (m1, t1, ds, csign, c1, d0_or_minus1)
@@ -896,10 +918,12 @@ def analyze_glyph_geometry(o: CubicOutline, P: SolverParams):
                             T_n = o.eval_tangent(mn, 0.02, X)
                             dp = abs(float(T_p[0] * T_c[0] + T_p[1] * T_c[1]))
                             dn = abs(float(T_n[0] * T_c[0] + T_n[1] * T_c[1]))
-                            if dp < 0.45 or dn < 0.45:
+                            if is_end_cap[m] or dp < 0.45 or dn < 0.45:
                                 is_diag_cap = True
                     short_diag_lines.append((i0, i3, cdx, cdy, cln, is_diag_cap))
         else:
+            if is_end_cap[m] and 14.0 <= cln < 1.45 * max(P.t_ref_v, P.t_ref_h):
+                short_diag_lines.append((i0, i3, cdx, cdy, cln, True))
             if abs(cdx) >= 70.0 and 5.0 < abs(cdy) <= 0.28 * abs(cdx):
                 # Gently sweeping curved horizontal bar (ㄷ/ㄴ/ㄹ/ㅌ/ㅍ bottom-right upward curve!)
                 curved_bar_slopes.append((i0, i3, 1, cdy))
@@ -1133,6 +1157,68 @@ def analyze_glyph_geometry(o: CubicOutline, P: SolverParams):
                     if abs(yl1 - yl2) <= 3.0:
                         twin_y_align.append((br1, br2, float(X[br2, 1] - X[br1, 1])))
 
+    # Detect obliquely-clipped short diagonal legs blocked by a neighboring consonant in Regular 400
+    # (e.g. left ㅅ/ㅈ right leg in ㅉㅎ / ㅆㅂ / U+F264..F267: cid28153, cid28154, cid28120, cid28111!).
+    # Because Regular clips these legs obliquely to clear the adjacent thick consonant, opposite walls
+    # stagger longitudinally (missing perpendicular rays -> fat triangular fin on cid28111) AND at Thin
+    # weights the leg should naturally extend along u_leg into the newly opened white space!
+    clipped_legs = []  # (mp, m_cap, mn, u_leg, n_leg, wall_samples, skew_p, skew_n, lp0, ln0, L_cap)
+    cap_min_nb_gap = {}
+    for m1_g, _, m2_g, _, d_g, _, _ in out_gap_pairs:
+        c1_g, c2_g = int(o.contour_of_seg[m1_g]), int(o.contour_of_seg[m2_g])
+        if c1_g != c2_g:
+            if d_g < cap_min_nb_gap.get(m1_g, 999.0):
+                cap_min_nb_gap[m1_g] = d_g
+            if d_g < cap_min_nb_gap.get(m2_g, 999.0):
+                cap_min_nb_gap[m2_g] = d_g
+    for m_cap in range(o.n_segs):
+        if not is_end_cap[m_cap]:
+            continue
+        mp, mn = int(prev_seg[m_cap]), int(next_seg[m_cap])
+        if mp < 0 or mn < 0 or mp == mn:
+            continue
+        if cap_min_nb_gap.get(m_cap, 999.0) > 45.0:
+            continue
+        if o.is_cubic[m_cap]:
+            v_cc = X[o.p3[m_cap]] - X[o.p0[m_cap]]
+            Tc = v_cc / max(float(seg_chord_lens[m_cap]), 1e-6)
+        else:
+            Tc = o.eval_tangent(m_cap, 0.5, X)
+        Tp = o.eval_tangent(mp, 0.98, X)
+        Tn = o.eval_tangent(mn, 0.02, X)
+        dpc = abs(float(Tp[0] * Tc[0] + Tp[1] * Tc[1]))
+        dnc = abs(float(Tn[0] * Tc[0] + Tn[1] * Tc[1]))
+        if max(dpc, dnc) < 0.38:
+            continue
+        u_vec = Tp - Tn
+        u_ln = math.hypot(float(u_vec[0]), float(u_vec[1]))
+        if u_ln < 1e-6:
+            continue
+        u_leg = u_vec / u_ln
+        if abs(float(u_leg[0])) <= 0.15 or float(u_leg[1]) >= -0.25:
+            continue
+        n_leg = np.array([-float(u_leg[1]), float(u_leg[0])], dtype=float)
+        p_p0, p_p3 = X[o.p0[mp]], X[o.p3[mp]]
+        p_n0, p_n3 = X[o.p0[mn]], X[o.p3[mn]]
+        if float(np.dot(p_n0 - p_p3, n_leg)) < 0.0:
+            n_leg = -n_leg
+        lp0 = float(np.dot(p_p3 - p_p0, u_leg))
+        ln0 = float(np.dot(p_n0 - p_n3, u_leg))
+        if lp0 < 25.0 or ln0 < 25.0:
+            continue
+        wall_samples = []
+        for tf in (0.0, 0.33, 0.67, 1.0):
+            pp = o.eval_seg(mp, np.array([tf]), X)[0]
+            pn = o.eval_seg(mn, np.array([1.0 - tf]), X)[0]
+            d_w = float(np.dot(pn - pp, n_leg))
+            if 35.0 <= d_w <= 115.0:
+                wall_samples.append((tf, 1.0 - tf, d_w))
+        if len(wall_samples) >= 2:
+            skew_p = float(np.dot(p_p3 - p_p0, n_leg))
+            skew_n = float(np.dot(p_n0 - p_n3, n_leg))
+            cap_shear_0 = float(np.dot(p_n0 - p_p3, u_leg))
+            clipped_legs.append((mp, m_cap, mn, u_leg, n_leg, wall_samples, skew_p, skew_n, lp0, ln0, float(seg_chord_lens[m_cap]), cap_shear_0))
+
     v_stems = [d for (_, _, _, _, d, n, _, _, _) in stem_pairs if abs(n[0]) > 0.85]
     h_stems = [d for (_, _, _, _, d, n, _, _, _) in stem_pairs if abs(n[1]) > 0.85]
     for _, _, tx0, ty0 in oval_rings:
@@ -1170,6 +1256,7 @@ def analyze_glyph_geometry(o: CubicOutline, P: SolverParams):
         "stub_steps": stub_steps,
         "apex_bevels": apex_bevels,
         "tick_sides": tick_sides,
+        "clipped_legs": clipped_legs,
         "short_diag_lines": short_diag_lines,
         "tjunc_align": tjunc_align,
         "edge_guards": edge_guards,
@@ -1446,14 +1533,21 @@ def solve_variation(
             add_eq([2 * j + ax, 2 * h_in + ax, 2 * h_out + ax],
                    [1.0, -(1.0 - u), -u], 0.0, P.w_smooth_g1)
 
-    # 7. Short slanted stroke terminals: keep direction AND scale cap length (fixes 쫎 beak!)
+    # 7. Short slanted stroke terminals: keep direction AND scale cap length (fixes 쫎 beak & cubic caps like 쫗!)
+    clipped_cap_pairs = set()
+    for cl_item in geom.get("clipped_legs", ()):
+        m_cap_c = cl_item[1]
+        clipped_cap_pairs.add((int(o.p0[m_cap_c]), int(o.p3[m_cap_c])))
     for i0, i1, dx, dy, cln, is_diag_cap in geom["short_diag_lines"]:
+        if (i0, i1) in clipped_cap_pairs:
+            continue
         tdx, tdy = s_x * dx, s_y * dy
         tln = math.hypot(tdx, tdy)
         if tln > 1e-6:
             ux, uy = tdx / tln, tdy / tln
             nx, ny = -uy, ux
-            add_eq([2 * i1, 2 * i0, 2 * i1 + 1, 2 * i0 + 1], [nx, -nx, ny, -ny], 0.0, P.w_cap_dir)
+            w_dir = (2.2 * P.w_cap_dir) if is_diag_cap else P.w_cap_dir
+            add_eq([2 * i1, 2 * i0, 2 * i1 + 1, 2 * i0 + 1], [nx, -nx, ny, -ny], 0.0, w_dir)
             if is_diag_cap:
                 # Cap lies perpendicular to stroke direction -> its length is stroke width along (ux, uy)!
                 k_cap = math.hypot(k_v * ux, k_h * uy)
@@ -1477,6 +1571,62 @@ def solve_variation(
         fl_tick = min(0.88 * tln, max(0.74 * tln, 38.0 * min(s_x, s_y, 1.0)))
         r_id = add_ineq(cols, vals, fl_tick)
         ineq_entries.append((r_id, fl_tick, P.w_tick_floor))
+
+    # 7c. Obliquely-clipped short diagonal legs (쫗 / ㅉㅎ / ㅆㅂ / U+F264..F267):
+    #     1) Analytical parallel-wall stroke thickness along n_leg (kills fat triangle fin on cid28111!)
+    #     2) Orthonormal end-cap un-shearing along u_s when thinning (eliminates sharpened needle tips like 쫗!)
+    #     3) Natural Thin-weight extension along u_leg into the newly opened space (stops stubby clipped tips!)
+    for mp, m_cap, mn, u_leg, n_leg, wall_samples, skew_p, skew_n, lp0, ln0, L_cap, cap_shear_0 in geom.get("clipped_legs", ()):
+        ux_s, uy_s = s_x * float(u_leg[0]), s_y * float(u_leg[1])
+        u_sc = math.hypot(ux_s, uy_s)
+        if u_sc < 1e-6:
+            continue
+        ux_s, uy_s = ux_s / u_sc, uy_s / u_sc
+        nx_s, ny_s = float(n_leg[0]) / max(s_x, 0.1), float(n_leg[1]) / max(s_y, 0.1)
+        n_sc = math.hypot(nx_s, ny_s)
+        if n_sc < 1e-6:
+            continue
+        nx_s, ny_s = nx_s / n_sc, ny_s / n_sc
+        k_n = math.hypot(k_v * nx_s, k_h * ny_s)
+        t_ref_n = math.hypot(P.t_ref_v * nx_s, P.t_ref_h * ny_s)
+        # 1) Parallel-wall stroke thickness across staggered oblique walls
+        for tp, tn, d_w in wall_samples:
+            tgt_d = _normalize_target_thickness(d_w, k_n, t_ref_n)
+            idxp, wtp = o.seg_weights(mp, tp)
+            idxn, wtn = o.seg_weights(mn, tn)
+            cols, vals = [], []
+            for idx, wt in zip(idxn, wtn):
+                if abs(nx_s) > 1e-9: cols.append(2 * idx); vals.append(wt * nx_s)
+                if abs(ny_s) > 1e-9: cols.append(2 * idx + 1); vals.append(wt * ny_s)
+            for idx, wt in zip(idxp, wtp):
+                if abs(nx_s) > 1e-9: cols.append(2 * idx); vals.append(-wt * nx_s)
+                if abs(ny_s) > 1e-9: cols.append(2 * idx + 1); vals.append(-wt * ny_s)
+            add_eq(cols, vals, tgt_d, P.w_stem_normal * 1.05)
+        # Keep both leg walls running smoothly along u_s (prevents wall flattening into triangular fin!)
+        ip0, ip3 = int(o.p0[mp]), int(o.p3[mp])
+        in0, in3 = int(o.p0[mn]), int(o.p3[mn])
+        sk_sc = math.hypot(s_x * float(n_leg[0]), s_y * float(n_leg[1]))
+        cols_p, vals_p = [2 * ip3, 2 * ip0, 2 * ip3 + 1, 2 * ip0 + 1], [nx_s, -nx_s, ny_s, -ny_s]
+        cols_n, vals_n = [2 * in0, 2 * in3, 2 * in0 + 1, 2 * in3 + 1], [nx_s, -nx_s, ny_s, -ny_s]
+        add_eq(cols_p, vals_p, skew_p * sk_sc, 24.0)
+        add_eq(cols_n, vals_n, skew_n * sk_sc, 24.0)
+        # 2) Orthonormal end-cap longitudinal shear control: smoothly un-shears acute oblique knife-cuts
+        #    toward a crisp blunt 90-degree tip when thinning (fixes sharpened spear tip on 쫗 m=40!)
+        shear_scale = (k_n ** 1.45) if k_n < 1.0 else k_n
+        tgt_shear = cap_shear_0 * u_sc * shear_scale
+        cols_sh, vals_sh = [2 * in0, 2 * ip3, 2 * in0 + 1, 2 * ip3 + 1], [ux_s, -ux_s, uy_s, -uy_s]
+        add_eq(cols_sh, vals_sh, tgt_shear, 44.0)
+        # 3) When thinning (k_n < 0.96), naturally extend the clipped leg along u_s into the fresh white space!
+        #    Adjust target lengths symmetrically for un-shearing so the leg extends cleanly without tipping!
+        if k_n < 0.96:
+            ext = (1.0 - k_n) * min(0.80 * P.t_ref_v, 0.65 * L_cap) * u_sc
+            d_shear = tgt_shear - cap_shear_0 * u_sc
+            # When un-shearing reduces (in0 - ip3)·u_s by d_shear (< 0 if cap_shear_0 > 0), shift ip3 forward
+            # by -0.5*d_shear and in0 by +0.5*d_shear so both walls stay consistent with tgt_shear!
+            cols_lp, vals_lp = [2 * ip3, 2 * ip0, 2 * ip3 + 1, 2 * ip0 + 1], [ux_s, -ux_s, uy_s, -uy_s]
+            cols_ln, vals_ln = [2 * in0, 2 * in3, 2 * in0 + 1, 2 * in3 + 1], [ux_s, -ux_s, uy_s, -uy_s]
+            add_eq(cols_lp, vals_lp, lp0 * u_sc + ext - 0.5 * d_shear, 22.0)
+            add_eq(cols_ln, vals_ln, ln0 * u_sc + ext + 0.5 * d_shear, 22.0)
 
     # 8. Outer frame pinning + gentle sub-apex anchor for stacked triangles (ㅿ!)
     fp = geom["frame_pts"]
@@ -1807,9 +1957,23 @@ def solve_variation(
                     if dot_n > -0.90:
                         continue
                     t2_new = float(seg_t0_c[k_hit] + bv_c[idx_d] * (seg_t1_c[k_hit] - seg_t0_c[k_hit]))
+                    # Symmetric original-stroke normal-thickness guard: NEVER zip two diverging legs together
+                    # across a narrow crotch (e.g. U+F267 ㅉㅎ), while letting tangentially-sheared 뢪/꽃 bends pass!
+                    p1_0 = o.eval_seg(m1, np.array([t1]), X0)[0]
+                    p2_0 = o.eval_seg(m2, np.array([t2_new]), X0)[0]
+                    T1_0 = o.eval_tangent(m1, t1, X0)
+                    T2_0 = o.eval_tangent(m2, t2_new, X0)
+                    csign2 = contour_in_sign[c2]
+                    nx1_0, ny1_0 = float(-T1_0[1] * csign), float(T1_0[0] * csign)
+                    nx2_0, ny2_0 = float(-T2_0[1] * csign2), float(T2_0[0] * csign2)
+                    d_norm_1 = float((p2_0[0] - p1_0[0]) * nx1_0 + (p2_0[1] - p1_0[1]) * ny1_0)
+                    d_norm_2 = float((p1_0[0] - p2_0[0]) * nx2_0 + (p1_0[1] - p2_0[1]) * ny2_0)
+                    t_dir_0 = math.hypot(max(geom["glyph_t_v"], 60.0) * nx1_0, max(geom["glyph_t_h"], 55.0) * ny1_0)
+                    if max(d_norm_1, d_norm_2) > 1.26 * t_dir_0 or min(d_norm_1, d_norm_2) < 8.0:
+                        continue
                     k_dir = math.hypot(k_v * nx, k_h * ny)
                     t_ref_dir = math.hypot(P.t_ref_v * nx, P.t_ref_h * ny)
-                    d_base = d0_orig if d0_orig > 0.0 else math.hypot(geom["glyph_t_v"] * nx, geom["glyph_t_h"] * ny)
+                    d_base = d0_orig if d0_orig > 0.0 else max(math.hypot(geom["glyph_t_v"] * nx, geom["glyph_t_h"] * ny), 0.5 * (d_norm_1 + d_norm_2))
                     target_d = _normalize_target_thickness(d_base, k_dir, t_ref_dir)
                     idx1, wt1 = o.seg_weights(m1, t1)
                     idx2, wt2 = o.seg_weights(m2, t2_new)

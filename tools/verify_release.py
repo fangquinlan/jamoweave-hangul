@@ -3,6 +3,7 @@ import ctypes
 import hashlib
 import json
 import argparse
+from itertools import product
 from pathlib import Path
 import random
 import re
@@ -65,6 +66,42 @@ def outline(face, gid):
     tags = ctypes.string_at(outline.tags, outline.n_points)
     ends = ctypes.string_at(outline.contours, outline.n_contours*ctypes.sizeof(ctypes.c_short))
     return points, tags, ends, face.glyph.metrics.horiAdvance, face.glyph.metrics.horiBearingX
+
+
+def check_clipped_jieuj(face, component_gid, locations):
+    """Follow both walls of the short right leg in the compiled TrueType outlines."""
+    face.set_var_design_coords((400, 100, 100))
+    flags = ft.FT_LOAD_NO_SCALE | ft.FT_LOAD_NO_HINTING | ft.FT_LOAD_NO_BITMAP
+    anchors = ((127, 569), (167, 479), (100, 478), (132, 408))
+    glyphs = [(face.get_char_index(cp), contour) for cp, contour in
+              ((0xF265, 4), (0xF266, 5), (0xF267, 6))]
+    glyphs.append((component_gid, 1))
+    landmarks = {}
+    for gid, contour in glyphs:
+        face.load_glyph(gid, flags)
+        outline = face.glyph.outline
+        start = outline.contours[contour - 1] + 1
+        end = outline.contours[contour] + 1
+        # Match Regular on-curve landmarks so quadratic subdivisions may change.
+        indices = {outline.points[i]: i for i in range(start, end) if outline.tags[i] & 1}
+        landmarks[gid] = [indices[point] for point in anchors]
+
+    count = 0
+    for location in locations:
+        face.set_var_design_coords(location)
+        for gid, indices in landmarks.items():
+            face.load_glyph(gid, flags)
+            points = face.glyph.outline.points
+            outer_base, outer_tip, inner_base, inner_tip = (points[i] for i in indices)
+            for base, tip in ((outer_base, outer_tip), (inner_base, inner_tip)):
+                assert tip[0] > base[0] and tip[1] < base[1], (gid, location, base, tip)
+            # The outer wall must stay on the same side of the stroke at both ends.
+            dx = outer_tip[0] - outer_base[0] + inner_tip[0] - inner_base[0]
+            dy = outer_tip[1] - outer_base[1] + inner_tip[1] - inner_base[1]
+            for outer, inner in ((outer_base, inner_base), (outer_tip, inner_tip)):
+                assert dx * (outer[1] - inner[1]) > dy * (outer[0] - inner[0]), (gid, location)
+        count += 1
+    return {"glyphs": len(landmarks), "axis_locations": count, "glyph_checks": count * len(landmarks)}
 
 
 def main():
@@ -149,6 +186,8 @@ def main():
     result["three_axis_shape_comparisons"] = len(cases)*len(locations)
     result["weight_shape_comparisons"] = len(cases)*sum(wd == ht == 100 for _, wd, ht in locations)
     ff, fw = ft.Face(str(FULL)), ft.Face(str(WEIGHT))
+    grid = product(range(100, 901, 50), range(75, 126, 5), range(80, 121, 5))
+    result["clipped_jieuj_grid"] = check_clipped_jieuj(ff, rev["cid28154"], grid)
     representative = f.getGlyphID(f.getBestCmap()[ord("한")])
     ff.set_var_design_coords((400,100,80))
     short = outline(ff,representative)
